@@ -1,5 +1,7 @@
 import logging
 
+import pytest
+
 from fractal_core import Service, all_subclasses, init_logging
 
 
@@ -73,3 +75,49 @@ def test_init_logging_configures_the_app_logger():
         assert logger.handlers
     finally:
         logger.handlers[:] = before
+
+
+# --------------------------------------------------------------------------- #
+# Why Service inherits ABC even though it declares nothing abstract
+# --------------------------------------------------------------------------- #
+def test_a_service_subclass_can_enforce_its_own_abstract_methods():
+    """This is what ABC on the base buys, and it is not decoration.
+
+    ABC puts ABCMeta in the MRO, which is what makes @abstractmethod work in
+    subclasses. Without it a service could declare an abstract method and get
+    no enforcement: the class stays instantiable and the missing implementation
+    surfaces whenever something first calls it.
+    """
+    from abc import abstractmethod
+
+    class Transport(Service):
+        @abstractmethod
+        def send(self, message: str) -> None:
+            """Subclasses must provide this."""
+
+    with pytest.raises(TypeError, match="send"):
+        Transport()
+
+
+def test_that_enforcement_really_comes_from_the_base():
+    """The same subclass, on a base without ABC, is silently constructible."""
+    from abc import abstractmethod
+
+    class PlainBase:
+        pass
+
+    class Transport(PlainBase):
+        @abstractmethod
+        def send(self, message: str) -> None:
+            """Declared abstract, enforced by nothing."""
+
+    assert Transport() is not None
+
+
+def test_a_service_with_both_defaults_is_still_constructible():
+    """Service itself stays usable — that is why it declares nothing abstract."""
+
+    class Bare(Service):
+        pass
+
+    assert Bare().is_healthy()

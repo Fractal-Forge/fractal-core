@@ -28,7 +28,7 @@ from fractal_core.string import (
 )
 from fractal_core.subclasses import all_subclasses
 
-__version__ = "1.0.0"
+__version__ = "1.1.0"
 
 __all__ = [
     "AggregateRootError",

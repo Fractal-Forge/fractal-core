@@ -4,7 +4,7 @@ build-backend = "flit_core.buildapi"
 
 [project]
 name = "fractal-core"
-version = "1.0.0"
+version = "1.1.0"
 description = "The bottom layer of the Fractal stack: settings, exceptions, a service base class and the utilities every layer above reaches for."
 readme = "README.md"
 authors = [
